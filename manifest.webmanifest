@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Chess Yuch",
-  "short_name": "Chess",
+  "name": "Шахматы",
+  "short_name": "Шахматы",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
