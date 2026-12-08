@@ -1,12 +1,12 @@
 /* Studio Yuch PWA protocol 4: network-first navigation, scoped cache, exact build handshake. */
 const YUCH_SW_PROTOCOL=4;
-const VERSION="0.5";
+const VERSION="0.6.1";
 const PREFIX='yuch:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const DOC=new URL('index.html',self.registration.scope).href;
 const ROOT=new URL('./',self.registration.scope).href;
-const REQUIRED=["./index.html","./Stockfish-Copying.txt","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
-const OPTIONAL=["./yuch-icons/0.5/icon-192.png","./icon-192.png","./yuch-icons/0.5/icon-512.png","./icon-512.png","./yuch-icons/0.5/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/0.5/favicon-32.png","./favicon-32.png","./yuch-icons/0.5/favicon-16.png","./favicon-16.png","./yuch-icons/0.5/favicon.ico","./favicon.ico","./yuch-icons/0.5/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
+const REQUIRED=["./index.html","./ENGINE-LICENSES.txt","./Stockfish-Copying.txt","./fairy/AUTHORS","./fairy/Copying.txt","./fairy/bridge.js","./fairy/stockfish.js","./fairy/stockfish.wasm","./fairy/stockfish.worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
+const OPTIONAL=["./yuch-icons/0.6.1/icon-192.png","./icon-192.png","./yuch-icons/0.6.1/icon-512.png","./icon-512.png","./yuch-icons/0.6.1/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/0.6.1/favicon-32.png","./favicon-32.png","./yuch-icons/0.6.1/favicon-16.png","./favicon-16.png","./yuch-icons/0.6.1/favicon.ico","./favicon.ico","./yuch-icons/0.6.1/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const NAV_TIMEOUT=1500;
 const network=async request=>{
@@ -36,13 +36,16 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 self.addEventListener('message',event=>{if(event.data==='YUCH_VERSION'&&event.ports[0])event.ports[0].postMessage({version:VERSION,cache:CACHE,protocol:YUCH_SW_PROTOCOL});});
+// Preserve protocol-4 responses and add same-origin isolation for Fairy-Stockfish.
+function isolation(response){if(!response||!response.ok||response.type==='opaque')return response;const h=new Headers(response.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(response.body,{status:response.status,statusText:response.statusText,headers:h});}
 self.addEventListener('fetch',event=>{
+ const respond=promise=>event.respondWith(Promise.resolve(promise).then(isolation));
  const request=event.request;if(request.method!=='GET')return;
  const url=new URL(request.url);if(!url.href.startsWith(ROOT))return;
  if(request.mode==='navigate'){
   const path=url.origin+url.pathname;
   if(path!==ROOT&&path!==DOC)return; // do not replace arbitrary 404s with the game
-  event.respondWith((async()=>{
+  respond((async()=>{
    const cache=await caches.open(CACHE);
    // Never serve an old page first when online; never mix a new document into an old release cache.
    const cached=await cache.match(DOC);
@@ -54,7 +57,7 @@ self.addEventListener('fetch',event=>{
  }
  const known=[...REQUIRED,...OPTIONAL].map(absolute).includes(url.href);
  if(!known)return;
- event.respondWith((async()=>{
+ respond((async()=>{
   const cache=await caches.open(CACHE);
   // Version-local cache first: JS/WASM/audio must match the controlled release.
   const hit=await cache.match(request,{ignoreVary:true});
