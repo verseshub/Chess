@@ -1,12 +1,12 @@
 /* Studio Yuch PWA protocol 4: network-first navigation, scoped cache, exact build handshake. */
 const YUCH_SW_PROTOCOL=4;
-const VERSION="0.12";
+const VERSION="0.13";
 const PREFIX='yuch:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const DOC=new URL('index.html',self.registration.scope).href;
 const ROOT=new URL('./',self.registration.scope).href;
-const REQUIRED=["./index.html","./ENGINE-LICENSES.txt","./Stockfish-Copying.txt","./crazy-fallback.js","./fairy/AUTHORS","./fairy/Copying.txt","./fairy/bridge.js","./fairy/stockfish.js","./fairy/stockfish.wasm","./fairy/stockfish.worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
-const OPTIONAL=["./yuch-icons/0.12/icon-192.png","./icon-192.png","./yuch-icons/0.12/icon-512.png","./icon-512.png","./yuch-icons/0.12/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/0.12/favicon-32.png","./favicon-32.png","./yuch-icons/0.12/favicon-16.png","./favicon-16.png","./yuch-icons/0.12/favicon.ico","./favicon.ico","./yuch-icons/0.12/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
+const REQUIRED=["./index.html","./ENGINE-LICENSES.txt","./Stockfish-Copying.txt","./chess-network.js","./crazy-fallback.js","./fairy/AUTHORS","./fairy/Copying.txt","./fairy/bridge.js","./fairy/stockfish.js","./fairy/stockfish.wasm","./fairy/stockfish.worker.js","./firebase-config.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm","./yuch-network.css","./yuch-network.js"];
+const OPTIONAL=["./icon-192.png","./yuch-icons/0.13/icon-192.png","./icon-512.png","./yuch-icons/0.13/icon-512.png","./apple-touch-icon.png","./yuch-icons/0.13/apple-touch-icon.png","./favicon-32.png","./yuch-icons/0.13/favicon-32.png","./favicon-16.png","./yuch-icons/0.13/favicon-16.png","./favicon.ico","./yuch-icons/0.13/favicon.ico","./icon-maskable.png","./yuch-icons/0.13/icon-maskable.png","./manifest.webmanifest"];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const NAV_TIMEOUT=1500;
 const network=async request=>{
